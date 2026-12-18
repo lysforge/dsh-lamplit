@@ -75,9 +75,12 @@ test('state 一开始是空的，且带默认设置', async () => {
   assert.equal(data.shelf.length, 0)
   assert.equal(data.settings.fontSize, 19)
   assert.equal(data.settings.theme, 'paper')
-  assert.equal(data.providers.length, 1)
+  assert.equal(data.providers.length, 2)
   assert.equal(data.providers[0].id, 'weread')
   assert.equal(data.providers[0].connected, false)
+  assert.equal(data.providers[1].id, 'fanqie')
+  assert.equal(data.providers[1].connected, false)
+  assert.equal(data.providers[1].capabilities.progressWrite, true)
 })
 
 test('导入 Markdown：切章、保留引用与代码块、去掉行内标记', async () => {
@@ -393,6 +396,17 @@ test('影印 PDF：原始文件可下载，支持 Range', async () => {
   assert.equal(partial.status, 206)
   assert.equal(partial.headers.get('content-range'), `bytes 0-9/${pdfBytes.byteLength}`)
 
+  assert.deepEqual(Buffer.from(await partial.arrayBuffer()), pdfBytes.subarray(0, 10))
+  const range = (value) => api.handle(new Request('http://localhost/lamplit/api/book/bk_scan0001/file', {
+    headers: { range: value },
+  }))
+  const suffix = await range('bytes=-5')
+  assert.deepEqual(Buffer.from(await suffix.arrayBuffer()), pdfBytes.subarray(-5))
+  const tail = await range('bytes=9-')
+  assert.deepEqual(Buffer.from(await tail.arrayBuffer()), pdfBytes.subarray(9))
+  assert.equal((await range('bytes=900-')).status, 416)
+  assert.equal((await range('bytes=-0')).status, 416)
+
   const state = await readJson(await api.handle(request('/lamplit/api/state')))
   assert.equal(state.shelf[0].format, 'pdf-scan')
   assert.equal(state.shelf[0].pages, 3)
@@ -456,4 +470,68 @@ test('今日一句取自书架里的正文，不是写死的句子', async () =>
   assert.equal(quote.ok, true)
   assert.ok(typeof quote.quote.text === 'string' && quote.quote.text.length > 0)
   assert.match(quote.quote.bookTitle, /风/)
+})
+
+test('微信读书临时网络故障不标记掉线，断开后不复用旧连接', async (t) => {
+  const home = await tempHome()
+  t.after(() => fsp.rm(home, { recursive: true, force: true }))
+  await fsp.writeFile(path.join(home, 'state.json'), JSON.stringify({
+    providers: { weread: { cookie: 'test-only', sessionValid: true, lastSyncAt: 100, refreshToken: true } },
+  }))
+  const { WereadWebReader } = await import('../lib/vendor/weread/reader.js')
+  const probe = t.mock.method(WereadWebReader.prototype, 'renew', async () => { throw new Error('offline') })
+  const api = createApi({ config: { root: home } })
+  const status = () => api.handle(request('/lamplit/api/provider/weread/status')).then(readJson)
+  assert.equal((await status()).valid, null)
+  const snapshot = await readJson(await api.handle(request('/lamplit/api/state')))
+  assert.equal(snapshot.providers[0].sessionValid, true)
+  const result = await readJson(await api.handle(request('/lamplit/api/provider/weread/logout', { method: 'POST' })))
+  assert.equal(result.provider.connected, false)
+  assert.equal(result.provider.refreshToken, false)
+  assert.equal(result.provider.lastSyncAt, 0)
+  assert.equal((await status()).valid, false)
+  assert.equal(probe.mock.callCount(), 1)
+})
+
+test('Host 二进制导入中文文件名，读取章节并按范围传输 PDF', async (t) => {
+  const { Readable, Writable } = await import('node:stream')
+  const { apply } = await import('../index.js')
+  const home = await tempHome()
+  t.after(() => fsp.rm(home, { recursive: true, force: true }))
+  let handler
+  apply({
+    effect: (fn) => fn(),
+    webServer: { register: (route) => { handler = route.handler } },
+  }, { root: home })
+  async function serve(url, { method = 'GET', headers = {}, body } = {}) {
+    const req = Object.assign(Readable.from(body ? [body] : [], { objectMode: false }), { url, method, headers })
+    const chunks = []
+    const res = new Writable({
+      write(chunk, encoding, done) {
+        chunks.push(chunk)
+        done()
+      },
+    })
+    const responseHeaders = new Headers()
+    res.setHeader = (key, value) => responseHeaders.set(key, value)
+    await handler(req, res)
+    return new Response(Buffer.concat(chunks), { status: res.statusCode, headers: responseHeaders })
+  }
+  const base = '/lamplit/api'
+  const upload = await serve(base + '/import', {
+    method: 'POST',
+    headers: { 'content-type': 'application/octet-stream', 'x-lamplit-name': encodeURIComponent('溪 水.txt') },
+    body: Buffer.from('天色渐晚。'),
+  })
+  const result = await upload.json()
+  assert.equal(result.ok, true)
+  assert.equal(result.book.title, '溪 水')
+  const read = await serve(base + '/book/' + result.book.id + '/chapter/0')
+  assert.equal((await read.json()).chapter.blocks[0].x, '天色渐晚。')
+  const pdf = Buffer.alloc(2 * 1024 * 1024, 42)
+  await fsp.mkdir(path.join(home, 'files'))
+  await fsp.writeFile(path.join(home, 'files', result.book.id + '.pdf'), pdf)
+  const res = await serve(base + '/book/' + result.book.id + '/file', { headers: { range: 'bytes=1024-132095' } })
+  assert.equal(res.status, 206)
+  assert.deepEqual(Buffer.from(await res.arrayBuffer()), pdf.subarray(1024, 132096))
 })

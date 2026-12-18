@@ -10,6 +10,8 @@
  * 用 handler 路由而不是 resource 路由：resource 只接 GET/HEAD，
  * 而这套接口要 POST/DELETE。
  */
+import { Readable } from 'node:stream'
+import { pipeline } from 'node:stream/promises'
 import { createApi } from './lib/api.js'
 
 export const name = 'lamplit'
@@ -17,7 +19,7 @@ export const name = 'lamplit'
 /** `webServer` 是唯一的硬依赖：没有它就无从服务 Client。 */
 export const inject = ['webServer']
 
-function toRequest(req, body) {
+function toRequest(req) {
   const headers = new Headers()
   for (const [key, value] of Object.entries(req.headers)) {
     if (typeof value === 'string') headers.set(key, value)
@@ -26,26 +28,30 @@ function toRequest(req, body) {
   const method = (req.method || 'GET').toUpperCase()
   const url = `http://127.0.0.1${req.url || '/'}`
   const init = { method, headers }
-  if (method !== 'GET' && method !== 'HEAD' && body.byteLength > 0) init.body = body
+  if (method !== 'GET' && method !== 'HEAD') {
+    init.body = Readable.toWeb(req)
+    init.duplex = 'half'
+  }
   return new Request(url, init)
 }
 
 export function apply(ctx, config) {
   const api = createApi({ ctx, config: config ?? {} })
 
+  ctx.effect(() => () => api.close())
   ctx.effect(() =>
     ctx.webServer.register({
       kind: 'prefix',
       path: '/lamplit',
       handler: async (req, res) => {
         try {
-          const chunks = []
-          for await (const chunk of req) chunks.push(chunk)
-          const response = await api.handle(toRequest(req, Buffer.concat(chunks)))
+          const response = await api.handle(toRequest(req))
           res.statusCode = response.status
           response.headers.forEach((value, key) => res.setHeader(key, value))
-          res.end(Buffer.from(await response.arrayBuffer()))
+          if (response.body) await pipeline(response.body, res)
+          else res.end()
         } catch (error) {
+          if (res.destroyed) return
           ctx.logger?.warn?.('[lamplit] 请求失败：%s', error?.stack ?? String(error))
           if (!res.headersSent) {
             res.statusCode = 500

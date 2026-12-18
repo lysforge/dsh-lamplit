@@ -317,3 +317,47 @@ export function extractPdfText(buffer /* Uint8Array|Buffer */): {
 
 四个一级 tab：**首页 / 书架 / 广场 / 设置**；笔记与统计降为首页进入的二级页。
 广场书源：**微信读书 / GitHub 书库**。
+
+---
+
+## 8. 双向同步契约（当前实现，优先于上文旧的“只读/番茄下线”描述）
+
+### 8.1 来源与能力
+
+- `lib/providers/capabilities.js` 为 `weread`、`fanqie`、`github`、`local` 声明统一布尔能力：
+  `qrLogin, shelfRead, shelfWrite, progressRead, progressWrite, highlightRead, highlightWrite, thoughtRead, thoughtWrite, commentRead, commentWrite, replyWrite`。
+- `GET /api/state` 的 `providers[]` 每项带 `capabilities` 与 `progressPrecision`（`chapter-offset` / `paragraph` / `chapter`）。
+- `providers` 恢复为 `weread` 与 `fanqie` 两项。番茄公开阅读不依赖登录；账号能力仅在扫码或 Cookie 登录后出现。
+
+### 8.2 持久化
+
+- `sync.json`（`0600`）：按 `provider:owner` 隔离；含每本书的进度事务（`status, sequence, local, pending, baseline, remote, attempts, message, reason, confirmedAt`）、
+  本地批注到云端编号的映射（`notes`）、待云端确认的删除墓碑（`tombstones`）与书架同步记录。
+- 本机 `book.progress` 始终是阅读器直接读写的位置；网络不可用不阻塞它。`book.sync.progress` 是账本投影，供 UI 展示；`summaryOf` 带 `sync` 与 `shelfOrigin`。
+- 番茄 `shelfOrigin ∈ local | account | both`；`account` 书被远端移除时只设 `remoteMissing`，`both` 退为 `local`，本地导入永不因云端移除被删。
+
+### 8.3 新增/变更接口
+
+| Method | Path | 说明 |
+|---|---|---|
+| GET | `/api/sync/status` | 当前各已连接来源的能力、账本摘要与状态枚举 |
+| GET | `/api/sync/books/:id` | 单书能力、进度账本、批注状态计数（书目为摘要） |
+| POST | `/api/sync/books/:id` | `{direction?: 'both'|'pull', choice?: 'local'|'remote', force?}`，对账/上传进度，返回 `{ok,status,remote?,book,conflict?}` |
+| POST | `/api/sync/books/:id/resolve` | `{choice:'local'|'remote'}`；明确选边后完成冲突解决 |
+| POST | `/api/sync/books/:id/notes` | 微信读书：同步个人划线/想法与墓碑；番茄：同步当前账号自己的段评/回复 |
+| POST | `/api/sync/books/:id/comments` | 番茄段评/回复同步别名 |
+| POST | `/api/provider/fanqie/qr-start` / GET `/api/provider/fanqie/qr-status?uid=` | 番茄 / 抖音网页扫码登录；成功后自动 `syncShelf('fanqie')` |
+| POST | `/api/provider/fanqie/shelf-add` / `shelf-remove` | `{bookId}`；写云端书架并回拉 `reconcile` |
+| GET / POST | `/api/provider/fanqie/comments` | 查询/发布云端段评；POST 输入 `{bookId,chapterIndex,paragraphIndex,paragraphContent?,text}` |
+| GET / POST | `/api/provider/fanqie/comments/:commentId/replies` | 查询/发布回复；POST 需 `replyToUserId`，楼中楼再带 `replyToReplyId` |
+| POST | `/api/progress` | 行为不变：只写本机、累计时长并立即 `captureLocalProgress` 为 `pending`/`local_only`；本请求不发网络请求 |
+| DELETE | `/api/notes/:id` | 微信读书已关联云端的批注删除会先写墓碑、本机隐藏；引擎同步后再云端删除并确认 |
+
+### 8.4 状态与冲突规则
+
+- 枚举：`local, pending, submitting, confirming, confirmed, failed, conflict, local_only`。
+- 回执：微信读书 `/web/book/read` 必须显式 `succ=1/true`；未明确回执按不确定处理并回读。进度在 `confirming` 状态回读 `chapterUid/chapterOffset` 或番茄 `item_id/paragraph_id` 一致才 `confirmed`。
+- 重放：同一位置未确认时，后续同步先对账；仍不一致则按配置最多重放一次完全相同的快照，最终仍未确认保留 `confirming` 与 `pending`。
+- 冲突：共享 `baseline` 后仅本机前进可上传；远端变化（无论本机是否变化）或首次无基线且双方不同，进入 `conflict`，不覆盖任何一侧。`choice:'remote'` 采用远端位置且不计本机时长；`choice:'local'` 强制以本机快照上传。
+- 并发：本地更新递增 `sequence`；写入/回读返回时若 sequence 已变，旧任务返回 `superseded`，不能改账本或覆盖新快照；账号变化/连接重连由 `owner + provider.generation` 失效。
+- 时间：WeRead 进度上报固定 `rt=0`，不伪造成阅读时长；服务端 `readingTime` 仅只读展示。
