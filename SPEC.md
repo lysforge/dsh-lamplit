@@ -346,7 +346,7 @@ export function extractPdfText(buffer /* Uint8Array|Buffer */): {
 | POST | `/api/sync/books/:id/resolve` | `{choice:'local'|'remote'}`；明确选边后完成冲突解决 |
 | POST | `/api/sync/books/:id/notes` | 微信读书：同步个人划线/想法与墓碑；番茄：同步当前账号自己的段评/回复 |
 | POST | `/api/sync/books/:id/comments` | 番茄段评/回复同步别名 |
-| POST | `/api/provider/fanqie/qr-start` / GET `/api/provider/fanqie/qr-status?uid=` | 番茄 / 抖音网页扫码登录；成功后自动 `syncShelf('fanqie')` |
+| POST | `/api/provider/fanqie/qr-start` / GET `/api/provider/fanqie/qr-status?uid=` | 番茄网页端二维码，可能要求番茄作家助手，普通读者授权未验证；成功后自动 `syncShelf('fanqie')` |
 | POST | `/api/provider/fanqie/shelf-add` / `shelf-remove` | `{bookId}`；写云端书架并回拉 `reconcile` |
 | GET / POST | `/api/provider/fanqie/comments` | 查询/发布云端段评；POST 输入 `{bookId,chapterIndex,paragraphIndex,paragraphContent?,text}` |
 | GET / POST | `/api/provider/fanqie/comments/:commentId/replies` | 查询/发布回复；POST 需 `replyToUserId`，楼中楼再带 `replyToReplyId` |

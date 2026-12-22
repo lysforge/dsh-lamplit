@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.1 — 2026-12-22
+
+- **微信读书社区划线与想法（仅 Cookie 即可用）**：解除热门划线、本章大家想法、书评与回复对旧版 API Key 的硬限制；通过 Web 端 `bestbookmarks`、`underlines`、`readReviews`、`review/list/best`、`review/commentloadmore` 拉取真实数据，正文内以虚线下划线与段落想法数气泡呈现；当前章无数据时抽屉自动回落展示全书热门划线与书友想法，支持直跳对应章节。
+- **微信读书扫码会话探活修复**：扫码登录的 Cookie 不含 `wr_rt`（刷新令牌），探活改为直接校验当前 `wr_skey` 会话有效性，避免 `/web/login/renewal` 返回 `-2013` 误判已掉线。
+- **微信读书双向同步与原始坐标修复**：新增 `lib/providers/weread-coord.js` 在原始 XHTML/TXT 上构建 UTF-16 `PosMap`，精确换算 `chapterOffset` 与 `range`（含上下文消歧与往返校验）；修复 `pclts=0`、空 `token` 走 `/web/getConfig` 与 `-2054` 重试、真实 1-based `chapterIdx`、`-2012` 会话过期自动续期重试，并兼容摘录中的零宽字符与 `[插图]` 占位符。
+- **番茄小说登录修复**：透传扫码 `scanned` 状态，多跳回调沿途保留已收 Cookie 并避免 `Max-Age=0` 误清 `sessionid`，按稳定 `userId` 隔离账号；明确提示使用番茄小说 App 或番茄作家助手扫码（亦支持粘贴 `fanqienovel.com` Cookie 登录）。
+- **测试**：全量测试扩充至 108 项，真实 Chrome 冒烟脚本补全无 API Key 社区划线与想法展示验收。
+
 ## 0.3.0 — 2026-12-18
 
 - **运行环境** 需要内置 SQLite 和 FTS5 的 Node.js 22.13+（23 系列从 23.4 起），推荐 Node.js 24。
@@ -10,7 +18,7 @@
 
 - **统一来源能力与同步引擎**：`lib/providers/capabilities.js` 声明四个来源的读写能力；新增 `lib/sync/engine.js` 与 `lib/sync/ledger.js`，用账号域账本管理 `pending → submitting → confirming → confirmed`、`failed`、`conflict`、`local_only`；旧请求按 sequence/epoch/generation 失效，账号切换不串数据。
 - **微信读书回写**：Web 会话签名上报进度（始终 `rt=0`，回读 chapterUid/chapterOffset 确认）；带可靠 `range` 的本地划线/想法可新增并回写 `bookVersion`、Base64 原文；云端删除走墓碑核对。不伪造阅读时长；缺少安全坐标的批注仅本机。
-- **番茄账号同步**：番茄/抖音扫码登录、账号书架读取、加入与移除；本地/账号/双来源书架分开；段落级进度写 `progress_pos_info_v2.start_container_index` 并回读 `paragraph_id`；自己的段评、根回复和楼中楼可发布/拉回并去重。
+- **番茄账号同步**：番茄网页端扫码入口（普通读者授权未验证）、账号书架读取、加入与移除；本地/账号/双来源书架分开；段落级进度写 `progress_pos_info_v2.start_container_index` 并回读 `paragraph_id`；自己的段评、根回复和楼中楼可发布/拉回并去重。
 - **阅读器体验**：笔记抽屉新增「同步进度」「同步批注」与冲突选择；本机保存后异步 best-effort 上传；联网重试；设置页新增番茄账号卡片；来源弹层同时支持两家的扫码登录。
 - **测试**：新增 16 项双向同步测试（签名向量、状态机、冲突、旧响应失效、账号隔离、番茄书架/段评、API 端到端 mock、WeRead 写协议）；原有测试同步更新。
 

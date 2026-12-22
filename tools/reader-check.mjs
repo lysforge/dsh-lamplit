@@ -70,6 +70,10 @@ try {
   let sampleImage
   let basicRequests = 0
   let conflict = false
+  let fqPreview = false
+  let pulls = 0
+  const latePull = Promise.withResolvers()
+  const demo = { ...cloudBook, title:'番茄续读样书', source:'fanqie', scope:'demo', id:'fq_demo' }
   const progressPosts = []
   await p.route('**/*', async (r) => {
     const req = r.request(),
@@ -81,6 +85,22 @@ try {
       })
     if (fanqieLive && /^https:\/\/[\w-]+\.(?:bytetos|byteimg)\.com\//.test(url)) return r.continue()
     if (!url.startsWith('http://localhost/lamplit/')) return r.abort()
+    if (fqPreview && url.endsWith('/book/fq_demo')) {
+      return r.fulfill({json:{ok:true,book:demo,toc:chapters.map((c,i)=>({title:c.title,chapterId:String(i+21)}))}})
+    }
+    if (fqPreview && url.includes('/book/fq_demo/chapter/')) {
+      const index = Number(url.split('/').pop())
+      return r.fulfill({json:{ok:true,book:demo,total:4,prev:index?index-1:null,next:index<3?index+1:null,
+        chapter:{...chapters[index],index,chapterUid:String(index+21)}}})
+    }
+    if (fqPreview && url.endsWith('/sync/books/fq_demo')) {
+      assert.deepEqual(req.postDataJSON(),{scope:'demo',direction:'pull'})
+      pulls++
+      if (pulls === 2) await latePull.promise
+      const progress = {chapterIndex:1,percent:0.3,anchor:{chapterUid:'22',block:12,fraction:0}}
+      return r.fulfill({json:{ok:true,adopted:'remote',status:'confirmed',book:{...demo,progress},
+        remote:{chapterUid:'22',paragraphIndex:12,wholePercent:33}}})
+    }
     if (url.endsWith('/reading/key')) {
       assert.equal(req.postDataJSON().key, '')
       linked = false
@@ -105,8 +125,12 @@ try {
             { ...base, id: 'fixture2', mode: 'thought', note: '山间的声音，让人记住了时间。', reviewId: 'thought' },
           ],
         },
-        popular: { items: [{ quote, count: 42 }] },
-        reviews: { items: [{ author: '远山', text: '读到老茶馆的时候，我也想停下来歇一歇。', createdAt: Date.now() }] },
+        popular: { items: [{ quote, range: '15-31', count: 42 }] },
+        thoughts: {
+          highlights: [{ quote: '山道转了一个弯，溪流又出现在松林的另一边。', range: '31-51', count: 19, thoughtCount: 2 }],
+          items: [{ id: 'rv-hot-1', author: '青崖', quote: '山道转了一个弯，溪流又出现在松林的另一边。', range: '31-51', text: '山道转弯这一句特别有余味。', likes: 9, createdAt: Date.now() }],
+        },
+        reviews: { items: [{ id: 'rv-book-1', author: '远山', text: '读到老茶馆的时候，我也想停下来歇一歇。', createdAt: Date.now() }] },
         replies: { items: [{ author: '山客', text: '我也听见了。' }] },
       }
       if (url.endsWith('/basic')) {
@@ -146,6 +170,10 @@ try {
     )
     if (simulateExpiry && url.endsWith('/state')) {
       const data = await res.json()
+      if (fqPreview) {
+        data.shelf.push(demo)
+        Object.assign(data.providers.find(item=>item.id==='fanqie'),{connected:true,sessionValid:true})
+      }
       refreshed = polls === 2
       Object.assign(data.providers[0], { connected: true, sessionValid: refreshed, readingSync: linked })
       return r.fulfill({ json: data })
@@ -429,6 +457,8 @@ try {
     await shot('accounts')
     await click('.pb-source-row:has-text("番茄小说") button')
     await p.waitForSelector('.pb-prov h3:has-text("番茄小说")')
+    await p.waitForSelector('.pb-prov:has-text("番茄作家助手")')
+    assert.equal(await p.locator('.pb-prov').getByText(/抖音/).count(), 0)
     await shot('accountSheet')
     sampleImage=await p.evaluate(async(svg)=>{
       const img=new Image()
@@ -441,6 +471,7 @@ try {
     },qrSvg('lamplit-display-test'))
     await click('.pb-sheet .pb-btn-wide')
     await p.waitForFunction(()=>document.querySelector('.pb-qr-art img')?.naturalWidth===300)
+    await p.waitForSelector('.pb-qr-note:has-text("番茄作家助手")')
     await shot('qrSample')
     await p.keyboard.press('Escape')
     await p.getByRole('button',{name:'精简 1000'}).click()
@@ -484,6 +515,9 @@ try {
     await p.fill('.pb-search input', '云端游记')
     await click('.pb-book')
     await p.waitForSelector('.pb-cloud-offer')
+    await p.waitForSelector('.pb-prose .pb-wr-hot')
+    await p.waitForSelector('.pb-hot-dot:has-text("2")')
+    assert.equal(await p.locator('.pb-prose mark').first().innerText(), '我数到第七十三级时，听见了钟声。')
     await click('.pb-note-dot')
     await p.locator('.pb-sync-status').getByText('刷新', { exact: true }).click()
     await p.waitForSelector('.pb-sync-actions summary')
@@ -498,6 +532,19 @@ try {
     assert.equal(basicRequests, 3)
     await p.waitForSelector('.pb-sync-status [role=alert]',{state:'detached'})
     await shot('synced')
+    await p.getByText('大家想法', { exact: true }).click()
+    await p.waitForSelector('.pb-notes:has-text("青崖")')
+    await p.getByText('查看回复', { exact: true }).click()
+    await p.waitForSelector('.pb-notes:has-text("我也听见了")')
+    await p.getByText('热门划线', { exact: true }).click()
+    await p.waitForSelector('.pb-notes:has-text("42 人划线")')
+    await p.getByText('书评', { exact: true }).click()
+    await p.waitForSelector('.pb-notes:has-text("远山")')
+    await p.keyboard.press('Escape')
+    await p.waitForSelector('.pb-prose .pb-wr-hot')
+    await p.waitForSelector('.pb-hot-dot:has-text("2")')
+    await click('.pb-hot-dot')
+    await p.waitForSelector('.pb-notes:has-text("山道转弯这一句特别有余味")')
     await p.keyboard.press('Escape')
     await p.keyboard.press('Escape')
     await p.waitForSelector('.pb-reader', { state: 'detached' })
@@ -555,10 +602,41 @@ try {
     await p.getByRole('button', { name: '使用云端位置', exact: true }).click()
     await p.waitForSelector('.pb-chapter-heading:has-text("山口的风")')
     await p.waitForFunction(() => document.querySelector('.pb-scroll-paper')?.scrollTop > 0)
+    fqPreview = true
     await p.evaluate(() => window.dispatchEvent(new Event('blur')))
     await p.keyboard.press('Escape')
     await p.waitForSelector('.pb-reader', {state:'detached'})
     assert.ok(progressPosts.every(post => post.chapterIndex === 2), JSON.stringify(progressPosts))
+    conflict = false
+    await p.getByRole('button', {name:'首页',exact:true}).click()
+    await p.getByRole('button', {name:'书架',exact:true}).click()
+    await p.fill('.pb-search input',demo.title)
+    await click('.pb-book:has-text("番茄续读样书")')
+    await p.waitForSelector('.pb-chapter-heading:has-text("老茶馆")')
+    await p.waitForFunction(() => {
+      const paper=document.querySelector('.pb-scroll-paper')
+      const block=paper?.querySelector('[data-block="12"]')
+      return block && Math.abs(block.getBoundingClientRect().top-paper.getBoundingClientRect().top-86)<3
+    })
+    assert.equal(pulls,1)
+    await p.keyboard.press('Escape')
+    await p.waitForSelector('.pb-reader', { state:'detached' })
+    await p.fill('.pb-search input',demo.title)
+    await click('.pb-book:has-text("番茄续读样书")')
+    await p.waitForSelector('.pb-chapter-heading:has-text("沿溪而上")')
+    await p.locator('.pb-scroll-paper').evaluate(el => { el.scrollTop=500 })
+    await p.waitForTimeout(200)
+    assert.equal(pulls,2)
+    latePull.resolve()
+    await p.waitForSelector('.pb-cloud-offer')
+    assert.equal(await p.locator('.pb-chapter-heading').first().innerText(),'沿溪而上')
+    await click('.pb-cloud-offer button')
+    await p.waitForSelector('.pb-chapter-heading:has-text("老茶馆")')
+    await p.waitForFunction(() => {
+      const paper=document.querySelector('.pb-scroll-paper')
+      const block=paper?.querySelector('[data-block="12"]')
+      return block && Math.abs(block.getBoundingClientRect().top-paper.getBoundingClientRect().top-86)<3
+    })
     assert.deepEqual(errors, [])
     console.log('OK', output)
   }

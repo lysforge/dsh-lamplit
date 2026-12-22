@@ -124,8 +124,17 @@ window.__ModuleLoader__.load({
       'sync.empty': '暂无内容',
       'sync.more': '加载更多',
       'sync.mine': '我的笔记',
+      'sync.thoughts': '大家想法',
       'sync.popular': '热门划线',
       'sync.reviews': '书评',
+      'sync.showCommunity': '显示大家划线',
+      'sync.hideCommunity': '隐藏大家划线',
+      'sync.viewThoughts': '看想法',
+      'sync.allThoughts': '查看本章全部想法',
+      'sync.thoughtCount': '{n} 条想法',
+      'sync.reader': '书友',
+      'sync.bookPopularHint': '本章暂无热门划线，以下为全书热门划线',
+      'sync.bookThoughtsHint': '本章暂无书友想法，以下为全书大家想法',
       'sync.mark': '划线',
       'sync.refresh': '同步本书',
       'sync.cloud': '{source} {n}%',
@@ -168,7 +177,7 @@ window.__ModuleLoader__.load({
       'filter.fanqie': '番茄小说',
       'fq.search': '筛选书名、作者，或粘贴作品链接 / 书号',
       'fq.import': '加入并阅读',
-      'fq.hint': '推荐、目录与公开试读保持可用；扫码后可同步番茄账号书架、段落进度和段评。',
+      'fq.hint': '浏览推荐、查看目录和试读无需登录。',
       'fq.write': '写段评',
       'fq.reply': '本机回复',
       'fq.response': '回复 #{n}',
@@ -212,13 +221,14 @@ window.__ModuleLoader__.load({
       'source.qrLogin': '扫码登录',
       'source.qrHint': '用微信扫码',
       'source.qrWaiting': '等待扫码…',
+      'source.qrScanned': '已扫码，请在手机上点确认登录…',
       'source.qrSyncing': '已登录，正在导入书架 {n} 本…',
       'source.qrDone': '登录成功，已同步 {n} 本',
       'source.qrPartial': '已登录，请重新同步书架',
       'source.qrRefresh': '刷新二维码',
       'source.qrFailed': '二维码不可用，请刷新',
-      'source.fanqieQrLogin': '扫码登录',
-      'source.fanqieQrHint': '用番茄小说或抖音扫码',
+      'source.fanqieQrLogin': '番茄小说 App 扫码登录',
+      'source.fanqieQrHint': '请使用番茄小说 App（我的 → 右上角扫一扫）或番茄作家助手扫码。普通读者无需登录也可试读。',
       'source.fanqieHow': '也可以粘贴 fanqienovel.com 的完整 Cookie（须含 sessionid）。',
       'source.otherWays': '其他登录方式',
       'source.addByLink': '通过链接添加书籍',
@@ -634,8 +644,17 @@ window.__ModuleLoader__.load({
       'sync.empty': 'Nothing here yet',
       'sync.more': 'Load more',
       'sync.mine': 'My notes',
+      'sync.thoughts': 'Thoughts',
       'sync.popular': 'Popular this chapter',
       'sync.reviews': 'Reviews',
+      'sync.showCommunity': 'Show reader highlights',
+      'sync.hideCommunity': 'Hide reader highlights',
+      'sync.viewThoughts': 'Thoughts',
+      'sync.allThoughts': 'All chapter thoughts',
+      'sync.thoughtCount': '{n} thoughts',
+      'sync.reader': 'Reader',
+      'sync.bookPopularHint': 'No highlights in this chapter — showing book highlights',
+      'sync.bookThoughtsHint': 'No thoughts in this chapter — showing book thoughts',
       'sync.mark': 'Highlight',
       'sync.refresh': 'Refresh',
       'sync.cloud': '{source} {n}%',
@@ -678,7 +697,7 @@ window.__ModuleLoader__.load({
       'filter.fanqie': 'Fanqie',
       'fq.search': 'Filter titles or paste a book link / ID',
       'fq.import': 'Add and read',
-      'fq.hint': 'Recommendations, contents and previews stay available. Sign in to sync your Fanqie shelf, paragraph progress and comments.',
+      'fq.hint': 'Browse recommendations, chapter lists and previews without signing in.',
       'fq.write': 'Comment',
       'fq.reply': 'Local reply',
       'fq.response': 'Reply to #{n}',
@@ -722,13 +741,14 @@ window.__ModuleLoader__.load({
       'source.qrLogin': 'Sign in with WeChat QR',
       'source.qrHint': 'Open WeChat → Scan → confirm on your phone. The shelf syncs by itself afterwards.',
       'source.qrWaiting': 'Waiting for the scan…',
+      'source.qrScanned': 'Scanned — confirm sign-in on your phone…',
       'source.qrSyncing': 'Signed in — importing {n} books…',
       'source.qrDone': 'Signed in — {n} books synced',
       'source.qrPartial': 'Signed in. Shelf refresh failed. Retry in Settings.',
       'source.qrRefresh': 'New QR code',
       'source.qrFailed': 'The QR code expired. Tap “New QR code”.',
-      'source.fanqieQrLogin': 'Sign in with Fanqie / Douyin QR',
-      'source.fanqieQrHint': 'Scan with the Fanqie or Douyin app to sync your account shelf and paragraph progress.',
+      'source.fanqieQrLogin': 'Sign in with Fanqie App QR',
+      'source.fanqieQrHint': 'Scan with the Fanqie Novel app (Me → Scan) or Fanqie Writer app. Previews work without signing in.',
       'source.fanqieHow': 'Or paste the full fanqienovel.com Cookie header (it must include sessionid).',
       'source.otherWays': 'Other way: paste a cookie',
       'source.addByLink': 'Paste a Fanqie book link',
@@ -1786,8 +1806,14 @@ window.__ModuleLoader__.load({
       .pb-reader .pb-selectbar{background:var(--pb-paper);color:var(--pb-ink);flex-wrap:wrap;max-width:96%;border:1px solid var(--pb-rule)}
       .pb-reader .pb-selectbar button{padding:0 7px;height:32px}
       .pb-prose mark{color:inherit;background:color-mix(in srgb,var(--pb-highlight) 15%,transparent);border-bottom:1px solid var(--pb-highlight)}
+      .pb-wr-hot{text-decoration:underline dashed color-mix(in srgb,var(--pb-ink) 36%,var(--pb-paper));text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer;border-radius:2px;transition:background .15s ease}
+      .pb-wr-hot:hover{background:color-mix(in srgb,var(--pb-ink) 7%,transparent)}
       .pb-reader .pb-note-dot{font:500 11px/20px system-ui;top:.5em;width:20px;height:20px;right:-6px;color:var(--pb-paper);background:var(--pb-highlight)}
-      .pb-reader .pb-block[data-mark="1"]{padding-inline-end:20px}
+      .pb-hot-dot{position:absolute;right:-6px;top:.5em;min-width:20px;height:20px;padding:0 5px;border-radius:10px;border:1px solid var(--pb-rule);cursor:pointer;font:500 10.5px/18px system-ui;color:var(--pb-muted);background:var(--pb-paper);transition:transform .15s ease,border-color .15s ease,color .15s ease}
+      .pb-hot-dot:hover{transform:scale(1.08);border-color:var(--pb-highlight);color:var(--pb-highlight)}
+      .pb-block[data-mark="1"] .pb-hot-dot{top:calc(.5em + 24px)}
+      .pb-reader .pb-block[data-mark="1"],.pb-reader .pb-block[data-hot="1"]{padding-inline-end:22px}
+      .pb-hot-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 14px 4px;font-size:11.5px;color:var(--pb-mute)}
       .pb-cloud-offer{position:absolute;z-index:14;bottom:70px;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;box-shadow:0 6px 24px #21180d25;border:1px solid var(--pb-rule);background:var(--pb-paper);color:var(--pb-ink)}
       .pb-cloud-offer button{color:var(--pb-highlight);white-space:nowrap}
       .pb-cloud-offer button:last-child{color:var(--pb-ink)}
@@ -3549,6 +3575,12 @@ window.__ModuleLoader__.load({
           try {
             const res = await call('/provider/' + provider.id + '/qr-status?uid=' + encodeURIComponent(qr.uid));
             if (!live) return;
+            if (res.status === 'scanned') {
+              setQrState('scanned');
+              setNotice(t('source.qrScanned'));
+              timer = setTimeout(tick, 1200);
+              return;
+            }
             if (res.status === 'syncing') {
               setQrState('syncing');
               setNotice(t('source.qrSyncing', { n: fmtNumber(res.added || 0) }));
@@ -4556,7 +4588,7 @@ window.__ModuleLoader__.load({
             t(fanqie ? 'sync.public' : 'sync.cloudSave'))));
     }
 
-    function Replies({ t, bookId, noteId }) {
+    function Replies({ t, bookId, noteId, reviewId }) {
       const [data, setData] = useState(null);
       const [busy, setBusy] = useState(false);
       return h('div', null,
@@ -4564,17 +4596,19 @@ window.__ModuleLoader__.load({
           if (data) return setData(null);
           setBusy(true);
           try {
-            const res = await post('/reading/' + bookId + '/replies', { noteId });
+            const payload = reviewId ? { reviewId } : { noteId };
+            const res = await post('/reading/' + bookId + '/replies', payload);
             setData(res.items?.length ? res.items : t('sync.noReplies'));
           } catch (err) { setData(errorText(err)); }
           finally { setBusy(false); }
         } }, busy ? t('sync.busy') : data ? t('ai.close') : t('sync.replies')),
         Array.isArray(data) ? data.map((item, i) => h('p', { key: i, className: 'pb-note-text' },
-          h('b', null, item.author), ' ', item.text)) : data && h('p', null, data));
+          h('b', null, item.author || t('sync.reader')), ' ', item.text)) : data && h('p', null, data));
     }
 
-    function Community({ t, bookId, chapterIndex, kind, onJump }) {
+    function Community({ t, bookId, chapterIndex, kind, focusRange, focusQuote, preloaded, onClearRange, onViewThoughts, onJump }) {
       const [rows, setRows] = useState([]);
+      const [bookRows, setBookRows] = useState([]);
       const [cursor, setCursor] = useState(null);
       const [error, setError] = useState('');
       const [busy, setBusy] = useState(false);
@@ -4584,10 +4618,14 @@ window.__ModuleLoader__.load({
         setBusy(true);
         setError('');
         try {
-          const data = await post('/reading/' + bookId + '/' + kind, { index: chapterIndex, ...page });
+          const payload = { index: chapterIndex, ...page };
+          if (kind === 'thoughts' && focusRange) payload.range = focusRange;
+          const data = await post('/reading/' + bookId + '/' + kind, payload);
           if (id !== request.current) return;
-          setRows((old) => page ? old.concat(data.items) : data.items);
-          setCursor(data.next ? { next: data.next, synckey: data.synckey } : null);
+          const items = Array.isArray(data?.items) ? data.items : [];
+          setRows((old) => page ? old.concat(items) : items);
+          if (!page) setBookRows(Array.isArray(data?.bookItems) ? data.bookItems : []);
+          setCursor(data?.next ? { next: data.next, synckey: data.synckey } : null);
         } catch (err) {
           if (id === request.current) setError(errorText(err));
         } finally {
@@ -4595,20 +4633,82 @@ window.__ModuleLoader__.load({
         }
       }
       useEffect(() => {
+        if (kind === 'thoughts' && !focusRange && preloaded?.loaded && preloaded.chapterIndex === chapterIndex) {
+          setRows(Array.isArray(preloaded.items) ? preloaded.items : []);
+          setBookRows(Array.isArray(preloaded.bookItems) ? preloaded.bookItems : []);
+          setCursor(null);
+          setError('');
+          setBusy(false);
+          return () => { request.current += 1; };
+        }
+        if (kind === 'thoughts' && focusRange && preloaded?.loaded && preloaded.chapterIndex === chapterIndex) {
+          const initial = (preloaded.items || []).filter((item) => item.range === focusRange);
+          if (initial.length) setRows(initial);
+        } else {
+          setRows([]);
+        }
+        setBookRows([]);
+        setCursor(null);
         load(null);
         return () => { request.current += 1; };
-      }, []);
+      }, [bookId, chapterIndex, kind, focusRange]);
+      const showingBook = !rows.length && bookRows.length > 0 && (kind === 'popular' || (kind === 'thoughts' && !focusRange));
+      const list = showingBook ? bookRows : rows;
       return h('div', { className: 'pb-note-list' },
-        rows.map((item, i) => kind === 'popular'
-          ? h('button', { type: 'button', className: 'pb-note', key: i,
-              onClick: () => onJump({ ...item, chapterIndex }) },
-              h('span', { className: 'pb-note-text' }, item.quote),
-              h('span', { className: 'pb-note-foot' }, t('sync.people', { n: item.count })))
-          : h('article', { className: 'pb-note', key: i },
-              h('b', null, item.author),
-              h('p', { className: 'pb-note-text' }, item.text),
-              h('span', { className: 'pb-note-foot' }, [item.chapter, fmtTime(item.createdAt)].filter(Boolean).join(' · ')))),
-        !busy && !error && !rows.length && h('p', null, t('sync.empty')),
+        kind === 'thoughts' && focusRange && h('div', { className: 'pb-note' },
+          focusQuote && h('p', {
+            className: 'pb-note-quote',
+            title: t('notes.jump'),
+            onClick: () => onJump({ quote: focusQuote, range: focusRange, chapterIndex }),
+          }, focusQuote),
+          h('div', { className: 'pb-note-foot' },
+            h('button', { type: 'button', className: 'pb-textlink', onClick: onClearRange }, t('sync.allThoughts')))),
+        showingBook && h('p', { className: 'pb-note-text' }, t(kind === 'popular' ? 'sync.bookPopularHint' : 'sync.bookThoughtsHint')),
+        list.map((item, i) => {
+          const targetChapter = Number.isInteger(item.chapterIndex) && item.chapterIndex >= 0 ? item.chapterIndex : chapterIndex;
+          const canJump = !showingBook || (Number.isInteger(item.chapterIndex) && item.chapterIndex >= 0);
+          return kind === 'popular'
+            ? h('article', { className: 'pb-note', key: (item.range || '') + '_' + i },
+                h('p', {
+                  className: 'pb-note-quote',
+                  title: canJump ? t('notes.jump') : undefined,
+                  onClick: canJump ? () => onJump({ ...item, chapterIndex: targetChapter }) : undefined,
+                }, item.quote),
+                h('div', { className: 'pb-note-foot' },
+                  h('span', null, [item.count > 0 ? t('sync.people', { n: item.count }) : '', showingBook ? item.chapter : ''].filter(Boolean).join(' · ')),
+                  h('span', { className: 'pb-grow' }),
+                  !showingBook && item.range && onViewThoughts && h('button', {
+                    type: 'button',
+                    className: 'pb-textlink',
+                    onClick: () => onViewThoughts(item),
+                  }, t('sync.viewThoughts'))))
+            : kind === 'thoughts'
+              ? h('article', { className: 'pb-note', key: item.id || i },
+                  item.quote && !focusRange && h('p', {
+                    className: 'pb-note-quote',
+                    title: canJump ? t('notes.jump') : undefined,
+                    onClick: canJump ? () => onJump({ quote: item.quote, range: item.range, chapterIndex: targetChapter }) : undefined,
+                  }, item.quote),
+                  h('b', null, item.author || t('sync.reader')),
+                  h('p', { className: 'pb-note-text' }, item.text),
+                  h('div', { className: 'pb-note-foot' },
+                    h('span', null, [showingBook ? item.chapter : '', item.likes > 0 ? '♥ ' + item.likes : '', fmtTime(item.createdAt)].filter(Boolean).join(' · ')),
+                    h('span', { className: 'pb-grow' }),
+                    item.id ? h(Replies, { t, bookId, reviewId: item.id }) : null))
+              : h('article', { className: 'pb-note', key: item.id || i },
+                  h('b', null, item.author || t('sync.reader')),
+                  item.quote && h('p', {
+                    className: 'pb-note-quote',
+                    title: item.range ? t('notes.jump') : undefined,
+                    onClick: item.range ? () => onJump({ quote: item.quote, range: item.range, chapterIndex }) : undefined,
+                  }, item.quote),
+                  h('p', { className: 'pb-note-text' }, item.text),
+                  h('div', { className: 'pb-note-foot' },
+                    h('span', null, [item.chapter, item.likes > 0 ? '♥ ' + item.likes : '', fmtTime(item.createdAt)].filter(Boolean).join(' · ')),
+                    h('span', { className: 'pb-grow' }),
+                    item.id ? h(Replies, { t, bookId, reviewId: item.id }) : null));
+        }),
+        !busy && !error && !list.length && h('p', null, t('sync.empty')),
         error && h('p', { role: 'alert' }, error),
         (busy || cursor || error) && h('button', { type: 'button', className: 'pb-btn', disabled: busy,
           onClick: () => load(cursor) }, busy ? t('sync.busy') : error ? t('reader.retry') : t('sync.more')));
@@ -5871,8 +5971,19 @@ window.__ModuleLoader__.load({
 
     function NoteDrawer(props) {
       const { t, status, error, cloud } = props;
-      const [tab, setTab] = useState('mine');
+      const [tab, setTab] = useState(props.intent?.tab || 'mine');
       const [filter, setFilter] = useState(props.filter);
+      const [focusRange, setFocusRange] = useState(props.intent?.range || '');
+      const [focusQuote, setFocusQuote] = useState(props.intent?.quote || '');
+      useEffect(() => {
+        setFilter(props.filter);
+      }, [props.filter]);
+      useEffect(() => {
+        if (!props.intent) return;
+        setTab(props.intent.tab || 'mine');
+        setFocusRange(props.intent.range || '');
+        setFocusQuote(props.intent.quote || '');
+      }, [props.intent?.seq]);
       const notes = filter ? props.notes.filter(note => filter.includes(note.id)) : props.notes;
       const body = status === 'loading'
         ? h('div', { className: 'pb-note-empty' }, t('notes.loading'))
@@ -5918,7 +6029,7 @@ window.__ModuleLoader__.load({
                         [noteSourceLabel(note, t), note.chapterTitle, fmtTime(note.createdAt)].filter(Boolean).join(' · '),
                       ),
                       h('span', { className: 'pb-grow' }),
-                      note.origin === 'weread' && note.reviewId && cloud?.enabled
+                      note.origin === 'weread' && note.reviewId && cloud?.community
                         ? h(Replies, { t, noteId: note.id, bookId: props.bookId })
                         : null,
                       note.origin !== 'fanqie' && h(
@@ -5973,12 +6084,34 @@ window.__ModuleLoader__.load({
               h('div',{className:'pb-sync-buttons'},
                 cloud.writable && h('button', { type: 'button', className: 'pb-btn', disabled: cloud.busy || cloud.offline, onClick: () => cloud.onSync() },t('sync.push')),
                 cloud.onNotes && h('button', { type: 'button', className: 'pb-btn', disabled: cloud.busy || cloud.offline, onClick: cloud.onNotes },t('sync.pushNotes')))))),
-        cloud?.enabled && h('nav', { className: 'pb-sync-tabs' },
-          ['mine', 'popular', 'reviews'].map((key) => h('button', { key, type: 'button', className: 'pb-btn',
-            'aria-pressed': key === tab, onClick: () => { setTab(key); setFilter(null); } }, t('sync.' + key)))),
-        filter && h('button', { type: 'button', className: 'pb-textlink', onClick: () => setFilter(null) }, t('sync.all')),
-        tab === 'mine' ? body : h(Community, { key: tab, kind: tab, t, bookId: props.bookId,
-          chapterIndex: props.chapterIndex, onJump: props.onJump }),
+        cloud?.community && h('nav', { className: 'pb-sync-tabs' },
+          ['mine', 'thoughts', 'popular', 'reviews'].map((key) => h('button', { key, type: 'button', className: 'pb-btn',
+            'aria-pressed': key === tab, onClick: () => {
+              setTab(key);
+              setFilter(null);
+              if (key !== 'thoughts') { setFocusRange(''); setFocusQuote(''); }
+            } }, t('sync.' + key)))),
+        cloud?.community && cloud.onToggleHot && h('div', { className: 'pb-hot-bar' },
+          h('button', { type: 'button', className: 'pb-textlink', onClick: cloud.onToggleHot },
+            t(cloud.showHot ? 'sync.hideCommunity' : 'sync.showCommunity'))),
+        tab === 'mine' && filter && h('button', { type: 'button', className: 'pb-textlink', onClick: () => setFilter(null) }, t('sync.all')),
+        tab === 'mine' ? body : h(Community, {
+          key: tab,
+          kind: tab,
+          t,
+          bookId: props.bookId,
+          chapterIndex: props.chapterIndex,
+          focusRange: tab === 'thoughts' ? focusRange : '',
+          focusQuote: tab === 'thoughts' ? focusQuote : '',
+          preloaded: cloud?.hotData,
+          onClearRange: () => { setFocusRange(''); setFocusQuote(''); },
+          onViewThoughts: (item) => {
+            setTab('thoughts');
+            setFocusRange(item.range || '');
+            setFocusQuote(item.quote || '');
+          },
+          onJump: props.onJump,
+        }),
         props.onOpenAll
           ? h(
               'div',
@@ -5991,39 +6124,107 @@ window.__ModuleLoader__.load({
 
     // 正文可能经过重新分段。用原文校验位置，重复出现时选最接近记录偏移的一处。
     function locateQuote(blocks, note) {
-      const quote = String(note.quote || '').replace(/\r?\n+/g, '');
-      if (!quote) return [];
+      const rawQuote = String(note.quote || '').replace(/\r?\n+/g, '');
+      if (!rawQuote) return [];
       const text = blocks.map(block => block.x || '').join('');
-      const expected = Math.max(0, parseInt(note.range, 10) || 0);
-      let start = text.indexOf(quote);
-      if (start < 0) return [];
-      for (let at = start; at < expected;) {
-        at = text.indexOf(quote, at + 1);
-        if (at < 0 || Math.abs(at - expected) >= Math.abs(start - expected)) break;
-        start = at;
+      const expected = Number.isFinite(Number(note.charOffset))
+        ? Math.max(0, Number(note.charOffset))
+        : Math.max(0, parseInt(note.range, 10) || 0);
+      let start = text.indexOf(rawQuote);
+      let matchLen = rawQuote.length;
+      if (start >= 0) {
+        for (let at = start; at < expected;) {
+          at = text.indexOf(rawQuote, at + 1);
+          if (at < 0 || Math.abs(at - expected) >= Math.abs(start - expected)) break;
+          start = at;
+        }
+      } else {
+        const cleanQuote = rawQuote.replace(/\[插图\]/g, '').replace(/[\r\n\u200b-\u200d\ufeff]+/g, '');
+        if (!cleanQuote) return [];
+        const cleanChars = [];
+        const rawIdx = [];
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          if (ch === '\r' || ch === '\n' || ch === '\u200b' || ch === '\u200c' || ch === '\u200d' || ch === '\ufeff') continue;
+          cleanChars.push(ch);
+          rawIdx.push(i);
+        }
+        const cleanText = cleanChars.join('');
+        let cStart = cleanText.indexOf(cleanQuote);
+        if (cStart < 0) return [];
+        for (let at = cStart; at < expected;) {
+          at = cleanText.indexOf(cleanQuote, at + 1);
+          if (at < 0 || Math.abs(at - expected) >= Math.abs(cStart - expected)) break;
+          cStart = at;
+        }
+        start = rawIdx[cStart];
+        const lastRaw = rawIdx[cStart + cleanQuote.length - 1];
+        matchLen = lastRaw - start + 1;
       }
       const spans = [];
       let offset = 0;
-      for (let index = 0; index < blocks.length && offset < start + quote.length; index++) {
+      for (let index = 0; index < blocks.length && offset < start + matchLen; index++) {
         const end = offset + (blocks[index].x || '').length;
         if (end > start && end > offset) spans.push({
-          index, from: Math.max(0, start - offset), to: Math.min(end, start + quote.length) - offset, id: note.id,
+          index, from: Math.max(0, start - offset), to: Math.min(end, start + matchLen) - offset, id: note.id,
         });
         offset = end;
       }
       return spans;
     }
 
-    function highlightedText(text, spans) {
-      const parts = [];
+    function highlightedText(text, spans, onHotClick) {
+      const fixed = [];
       let end = 0;
-      for (const span of spans.slice().sort((a, b) => a.from - b.from)) {
+      for (const span of spans.filter((s) => !s.hot).sort((a, b) => a.from - b.from)) {
         if (span.to <= end) continue;
-        if (span.from > end) parts.push(text.slice(end, span.from));
-        parts.push(h('mark', { key: span.to, 'data-color':span.color, style:{'--sw':COLORS[span.color] || COLORS.amber} }, text.slice(Math.max(end, span.from), span.to)));
-        end = span.to;
+        const from = Math.max(end, span.from);
+        if (span.to > from) {
+          fixed.push({ ...span, from, to: span.to, hot: false });
+          end = span.to;
+        }
       }
-      return parts.concat(text.slice(end));
+      const combined = fixed.slice();
+      for (const hot of spans.filter((s) => s.hot).sort((a, b) => a.from - b.from)) {
+        let cursor = Math.max(0, hot.from);
+        const limit = Math.min(text.length, hot.to);
+        for (const seg of fixed) {
+          if (seg.to <= cursor) continue;
+          if (seg.from >= limit) break;
+          if (seg.from > cursor) combined.push({ ...hot, from: cursor, to: seg.from, hot: true });
+          cursor = Math.max(cursor, seg.to);
+        }
+        if (cursor < limit) combined.push({ ...hot, from: cursor, to: limit, hot: true });
+      }
+      const parts = [];
+      let pos = 0;
+      for (const span of combined.sort((a, b) => a.from - b.from || (a.hot ? 1 : -1))) {
+        if (span.to <= pos) continue;
+        const from = Math.max(pos, span.from);
+        if (from > pos) parts.push(text.slice(pos, from));
+        const slice = text.slice(from, span.to);
+        if (span.hot) {
+          parts.push(h('span', {
+            key: 'h' + from + '_' + span.to,
+            className: 'pb-wr-hot',
+            title: span.title || undefined,
+            onClick: (event) => {
+              const sel = window.getSelection?.();
+              if (sel && !sel.isCollapsed) return;
+              event.stopPropagation();
+              onHotClick?.(span);
+            },
+          }, slice));
+        } else {
+          parts.push(h('mark', {
+            key: 'm' + from + '_' + span.to,
+            'data-color': span.color,
+            style: { '--sw': COLORS[span.color] || COLORS.amber },
+          }, slice));
+        }
+        pos = span.to;
+      }
+      return parts.concat(text.slice(pos));
     }
 
     // 在可视区域顶部找段落。翻页时选择当前栏内第一个起始段。
@@ -6077,6 +6278,10 @@ window.__ModuleLoader__.load({
       const [selection, setSelection] = useState(null);
       const [draft, setDraft] = useState(null);
       const [noteFilter, setNoteFilter] = useState(null);
+      const [drawerIntent, setDrawerIntent] = useState(null);
+      const [showHot, setShowHot] = useState(true);
+      const [hotData, setHotData] = useState({ chapterIndex: -1, loaded: false, highlights: [], items: [], bookItems: [] });
+      const hotCacheRef = useRef(new Map());
       const [remote, setRemote] = useState(book.remote);
       const [syncBusy, setSyncBusy] = useState(false);
       const [syncError, setSyncError] = useState('');
@@ -6251,7 +6456,9 @@ window.__ModuleLoader__.load({
             if (res.book?.scope!==book.scope)throw new AppError(t('reader.gone'),'ACCOUNT');
             if (!aliveRef.current || id !== requestId.current) return;
             restoreAnchor.current = restore?.anchor && (!restore.anchor.chapterUid || restore.anchor.chapterUid === String(res.chapter.chapterUid)) ? restore.anchor : null;
-            if (restore?.chapterOffset != null) {
+            if (restore?.chapterRatio != null && Number.isFinite(Number(restore.chapterRatio)) && (Number(restore.chapterRatio) > 0 || !restore.chapterOffset)) {
+              restoreRef.current = clamp(Number(restore.chapterRatio), 0, 1);
+            } else if (restore?.chapterOffset != null) {
               const length = res.chapter.chars || res.chapter.blocks.reduce((sum, block) => sum + (block.x?.length || 0), 0);
               restoreRef.current = restore.percent === 100 ? 1 : clamp(restore.chapterOffset / Math.max(1, length), 0, 1);
             } else restoreRef.current = restore?.percent ?? restore ?? 0;
@@ -6309,7 +6516,25 @@ window.__ModuleLoader__.load({
             } catch (error) {
               /* 笔记读不出来不影响阅读 */
             }
-            if (!cancelled) refreshCloud();
+            if (!cancelled && book.source === 'fanqie' && props.syncWritable &&
+                props.focusChapter == null && !props.focusQuote && navigator.onLine !== false) {
+              const opening = requestId.current;
+              // Fetch only. A late result must never move an actively reading user.
+              const initial = stateRef.current;
+              post('/sync/books/' + book.id, { scope: book.scope, direction: 'pull' }).then(result => {
+                if (cancelled || !aliveRef.current || result.superseded || resolving.current || opening !== requestId.current) return;
+                if (result.book) props.onBookUpdated(result.book);
+                if (result.remote) setRemote({ ...result.remote, percent: result.remote.wholePercent });
+                if (result.conflict) setWriteNotice(t('sync.conflict'));
+                const here = stateRef.current;
+                const moved = here && (here.chapterIndex !== index ||
+                  Math.abs(here.percent - (initial?.percent ?? position)) > 0.005);
+                if (!moved) adoptPosition(result);
+                else if (result.adopted === 'remote') setOffer(true);
+              }).catch(err => {
+                if (!cancelled && aliveRef.current) setSyncError(errorText(err));
+              });
+            } else if (!cancelled) refreshCloud();
           } catch (err) {
             if (cancelled || !aliveRef.current) return;
             setError(errorText(err));
@@ -6366,8 +6591,14 @@ window.__ModuleLoader__.load({
                 if (synced.book) props.onBookUpdated(synced.book);
                 if (synced.remote) setRemote({ ...synced.remote, percent: synced.remote.wholePercent ?? synced.remote.percent ?? 0 });
                 if (synced.conflict || synced.status === 'conflict') { setWriteNotice(t('sync.conflict')); setOffer(true); }
+                else if (synced.status === 'confirmed') { setSyncError(''); setWriteNotice(''); }
                 else if (synced.status === 'confirming') setWriteNotice(t('sync.confirming'));
-              }).catch(() => {});
+              }).catch((err) => {
+                if (!aliveRef.current) return;
+                const msg = errorText(err);
+                setSyncError(msg);
+                setWriteNotice(msg);
+              });
             }
           } catch (err) {
             /* 网络抖动不打断阅读，下一轮再试 */
@@ -6859,14 +7090,19 @@ window.__ModuleLoader__.load({
         const block = start?.closest('[data-block]');
         if(!block || range.endContainer.parentElement?.closest('.pb-seam')){setSelection(null);return;}
         let offset = 0;
+        let contextBefore = '';
+        let contextAfter = '';
         if (block) {
           const prefix = range.cloneRange();
           prefix.selectNodeContents(block);
           prefix.setEnd(range.startContainer, range.startOffset);
           offset = prefix.toString().length + blocks.slice(0, Number(block.dataset.block))
             .reduce((sum, item) => sum + (item.x?.length || 0), 0);
+          const fullText = blocks.map((item) => item.x || '').join('');
+          contextBefore = fullText.slice(Math.max(0, offset - 32), offset);
+          contextAfter = fullText.slice(offset + text.length, offset + text.length + 32);
         }
-        setSelection({ text: text.slice(0, 1600), x: left, y: top, width, offset });
+        setSelection({ text: text.slice(0, 1600), x: left, y: top, width, offset, contextBefore, contextAfter });
       }, [isScan, ai, blocks]);
 
       const askAi = useCallback(
@@ -6892,12 +7128,15 @@ window.__ModuleLoader__.load({
       );
 
       const sendNote = useCallback(
-        async (quote, note, mode, offset, visibility = 'local', paragraphIndex) => {
+        async (quote, note, mode, offset, visibility = 'local', paragraphIndex, context) => {
           const res = await post('/notes', {
             bookId: book.id, scope: book.scope, visibility, color, paragraphIndex,
             chapterIndex,
             chapterUid: chapter?.chapter?.chapterUid,
             quote,
+            offset,
+            contextBefore: context?.contextBefore || '',
+            contextAfter: context?.contextAfter || '',
             range: offset == null ? '' : offset + '-' + (offset + quote.length),
             note: note || '',
             mode: mode || 'note',
@@ -6907,16 +7146,29 @@ window.__ModuleLoader__.load({
             setNotes((items) => [res.note, ...items.filter((item) => item.id !== res.note.id)]);
           }
           if (props.onNotesChanged) props.onNotesChanged();
+          if (visibility === 'cloud' && props.notesWritable && book.source === 'weread' && navigator.onLine !== false) {
+            post('/sync/books/' + book.id + '/notes', { scope: book.scope }).then((synced) => {
+              if (!aliveRef.current || !synced) return;
+              if (synced.book) props.onBookUpdated(synced.book);
+              if (synced.failed) setWriteNotice(synced.errors?.[0]?.error || t('sync.failed'));
+              else if (synced.localOnly) setWriteNotice(t('sync.localOnly'));
+              else if (synced.confirmed || synced.reconciled) setWriteNotice(t('sync.notesDone'));
+              loadNotes();
+            }).catch((err) => {
+              if (aliveRef.current) setWriteNotice(errorText(err));
+            });
+          }
           return res.note;
         },
-        [book.id, book.scope, chapterIndex, chapter, color, props.onNotesChanged],
+        [book.id, book.scope, book.source, chapterIndex, chapter, color, props.notesWritable, props.onNotesChanged, props.onBookUpdated, t],
       );
 
       const noteSelection = useCallback(
         async (quote) => {
+          const sel = selectionRef.current;
           setSelection(null);
           try {
-            await sendNote(quote, '', 'highlight', selectionRef.current?.offset, props.notesWritable && book.source === 'weread' ? 'cloud' : 'local');
+            await sendNote(quote, '', 'highlight', sel?.offset, props.notesWritable && book.source === 'weread' ? 'cloud' : 'local', undefined, sel);
             flash(t('notes.saved'));
           } catch (error) {
             flash(errorText(error));
@@ -6978,6 +7230,7 @@ window.__ModuleLoader__.load({
 
       const openNotes = useCallback(() => {
         setNoteFilter(null);
+        setDrawerIntent({ tab: 'mine', range: '', quote: '', seq: Date.now() });
         setOverlay('notes');
         if (notesStatus !== 'ready') loadNotes();
       }, [notesStatus, loadNotes]);
@@ -7107,6 +7360,69 @@ window.__ModuleLoader__.load({
         return marks;
       }, [blocks, chapterNotes]);
 
+      const openCommunityThoughts = useCallback((hot) => {
+        setNoteFilter(null);
+        setDrawerIntent({
+          tab: 'thoughts',
+          range: hot?.range || '',
+          quote: hot?.quote || '',
+          seq: Date.now(),
+        });
+        setOverlay('notes');
+      }, []);
+
+      useEffect(() => {
+        if (book.source !== 'weread' || !(props.basicSync || props.cloudEnabled)) return;
+        if (status !== 'ready' || !showHot || offline || syncBusy || chapterIndex < 0) return;
+        const cached = hotCacheRef.current.get(chapterIndex);
+        if (cached) {
+          setHotData(cached);
+          return;
+        }
+        let cancelled = false;
+        post('/reading/' + book.id + '/thoughts', { index: chapterIndex })
+          .then((data) => {
+            if (cancelled || !aliveRef.current) return;
+            const entry = {
+              chapterIndex,
+              loaded: true,
+              highlights: Array.isArray(data?.highlights) ? data.highlights : [],
+              items: Array.isArray(data?.items) ? data.items : [],
+              bookItems: Array.isArray(data?.bookItems) ? data.bookItems : [],
+            };
+            hotCacheRef.current.set(chapterIndex, entry);
+            setHotData(entry);
+          })
+          .catch(() => {});
+        return () => { cancelled = true; };
+      }, [book.id, book.source, chapterIndex, status, props.basicSync, props.cloudEnabled, showHot, offline, syncBusy]);
+
+      const hotMarks = useMemo(() => {
+        const marks = new Map();
+        if (book.source !== 'weread' || !showHot || hotData.chapterIndex !== chapterIndex || !hotData.highlights?.length) {
+          return marks;
+        }
+        for (const item of hotData.highlights) {
+          if (!item.quote) continue;
+          for (const span of locateQuote(blocks, item)) {
+            const list = marks.get(span.index) || [];
+            marks.set(span.index, list);
+            list.push({
+              ...span,
+              hot: true,
+              range: item.range || '',
+              quote: item.quote,
+              count: Number(item.count) || 0,
+              thoughtCount: Number(item.thoughtCount) || 0,
+              title: item.thoughtCount > 0
+                ? t('sync.thoughtCount', { n: item.thoughtCount })
+                : item.count > 0 ? t('sync.people', { n: item.count }) : '',
+            });
+          }
+        }
+        return marks;
+      }, [book.source, showHot, hotData, chapterIndex, blocks, t]);
+
       const prose = useMemo(() => {
         if (!chapter || !chapter.chapter) return [];
         let textOffset = 0;
@@ -7114,21 +7430,34 @@ window.__ModuleLoader__.load({
           const offset = textOffset;
           textOffset += block.x?.length || 0;
           const spans = noteMarks.get(index);
-          const paint=hit?.block===index ? [...(spans || []), {from:hit.offset,to:hit.offset+hit.hit.length,color:'amber'}] : spans;
+          const hots = hotMarks.get(index);
+          const hasPaint = !!(spans || hots || hit?.block === index);
+          const paint = hasPaint ? [
+            ...(spans || []),
+            ...(hit?.block === index ? [{ from: hit.offset, to: hit.offset + hit.hit.length, color: 'amber' }] : []),
+            ...(hots || []),
+          ] : null;
           const original = blockElement(block, index);
           const element = original && React.cloneElement(original, { 'data-block': index },
-            paint && block.t !== 'code' ? highlightedText(block.x, paint) : original.props.children);
+            paint && block.t !== 'code' ? highlightedText(block.x, paint, openCommunityThoughts) : original.props.children);
           if (!element) return null;
           const marked = noteMarks.has(index);
+          const hotThoughtCount = hots ? hots.reduce((sum, item, idx, arr) => {
+            const key = item.range || item.quote;
+            if (arr.findIndex((x) => (x.range || x.quote) === key) !== idx) return sum;
+            return sum + (item.thoughtCount || 0);
+          }, 0) : 0;
+          const primaryHot = hots ? (hots.find((item) => item.thoughtCount > 0) || hots[0]) : null;
           const focused = focusIndex === index;
           const canComment = book.source === 'fanqie' && block.t === 'p' && block.x;
-          if (!marked && !focused && !canComment) return element;
+          if (!marked && !hotThoughtCount && !focused && !canComment) return element;
           return h(
             'div',
             {
               key: 'wrap' + index,
               className: canComment ? 'pb-block pb-paragraph-space' : 'pb-block',
               'data-mark': marked ? '1' : '0',
+              'data-hot': hotThoughtCount > 0 ? '1' : '0',
               'data-focus': focused ? '1' : '0',
             },
             element,
@@ -7140,6 +7469,7 @@ window.__ModuleLoader__.load({
                   title: t('notes.jump'),
                   onClick: () => {
                     setNoteFilter(spans.map(item => item.id));
+                    setDrawerIntent({ tab: 'mine', range: '', quote: '', seq: Date.now() });
                     setOverlay('notes');
                   },
                 }, String(spans.reduce((sum, span) => sum + 1 + (span.replies || 0), 0)))
@@ -7147,6 +7477,15 @@ window.__ModuleLoader__.load({
                   className: 'pb-paragraph-comment', type: 'button', title: t('fq.write'), 'aria-label': t('fq.write'),
                   onClick: () => { setSelection(null); setDraft({ text: block.x.slice(0, 1600), offset }); },
                 }, svg({ size: 16 }, h('path', { d: 'M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM8 10.5h8' }))) : null,
+            hotThoughtCount > 0 && primaryHot
+              ? h('button', {
+                  type: 'button',
+                  className: 'pb-hot-dot',
+                  'aria-label': t('sync.thoughtCount', { n: hotThoughtCount }),
+                  title: t('sync.thoughtCount', { n: hotThoughtCount }),
+                  onClick: () => openCommunityThoughts(primaryHot),
+                }, hotThoughtCount > 99 ? '99+' : String(hotThoughtCount))
+              : null,
           );
         });
         const end = h(
@@ -7180,7 +7519,7 @@ window.__ModuleLoader__.load({
         }
         if (chapter.chapter.preview) nodes.unshift(h('div', { key: 'preview', className: 'pb-fq-notice' }, t('fq.preview')));
         return nodes.concat([end]);
-      }, [chapter, blocks, noteMarks, focusIndex, hit, meta.book, finished, t, loadChapter, props.onToggleFinished]);
+      }, [chapter, blocks, noteMarks, hotMarks, openCommunityThoughts, focusIndex, hit, meta.book, finished, t, loadChapter, props.onToggleFinished]);
 
       const toc = meta.toc || [];
       const total = Math.max(1, (chapter && chapter.total) || (meta.book.chapterCount || 1));
@@ -7189,7 +7528,11 @@ window.__ModuleLoader__.load({
       const jumpCloud = () => {
         setOverlay(null);
         setOffer(false);
-        if (cloudIndex >= 0) loadChapter(cloudIndex, remote.chapterOffset != null ? remote : 0);
+        if (cloudIndex < 0) return;
+        if (book.source === 'fanqie' && Number.isSafeInteger(remote.paragraphIndex)) {
+          loadChapter(cloudIndex, { percent: remote.chapterRatio || 0,
+            anchor: { chapterUid: String(remote.chapterUid), block: remote.paragraphIndex, fraction: 0 } });
+        } else loadChapter(cloudIndex, remote.chapterOffset != null ? remote : 0);
       };
       const overall = chapter ? clamp(Math.round(((chapterIndex + clamp(percent, 0, 1)) / Math.max(1, total)) * 100), 0, 100) : bookPercent(currentBook);
       const chapterTitle = chapter && chapter.chapter && chapter.chapter.title ? chapter.chapter.title : '';
@@ -7637,9 +7980,12 @@ window.__ModuleLoader__.load({
               h('div', { key: 'scrim3', className: 'pb-scrim', onClick: () => setOverlay(null) }),
               h(NoteDrawer, {
                 key: 'notes',
-                bookId: book.id, chapterIndex, filter: noteFilter,
+                bookId: book.id, chapterIndex, filter: noteFilter, intent: drawerIntent,
                 cloud: (book.source === 'weread' || props.syncWritable) ? {
-                  enabled: props.cloudEnabled, basic: props.basicSync, remote, index: cloudIndex, refresh: refreshCloud, jump: jumpCloud,
+                  enabled: props.cloudEnabled, basic: props.basicSync,
+                  community: book.source === 'weread' && !!(props.cloudEnabled || props.basicSync),
+                  showHot, hotData, onToggleHot: () => setShowHot((v) => !v),
+                  remote, index: cloudIndex, refresh: refreshCloud, jump: jumpCloud,
                   busy: syncBusy || writeBusy, error: syncError, offline, percent: overall,
                   label: t(book.source === 'fanqie' ? 'filter.fanqie' : 'filter.weread'),
                   writable: !!props.syncWritable,
@@ -7690,7 +8036,7 @@ window.__ModuleLoader__.load({
             })
           : null,
         draft && h(ThoughtEditor, { t, writable: props.notesWritable, fanqie: book.source === 'fanqie', font: chapter?.chapter?.font, quote: draft.text, onClose: () => setDraft(null),
-          onSave: (text, visibility) => sendNote(draft.text, text, 'thought', draft.offset, visibility) }),
+          onSave: (text, visibility) => sendNote(draft.text, text, 'thought', draft.offset, visibility, undefined, draft) }),
         ai
           ? h(AiCard, {
               key: 'ai',
@@ -8431,7 +8777,7 @@ window.__ModuleLoader__.load({
                     return async (book) => {
                       const adding = !(book.shelfOrigin === 'account' || book.shelfOrigin === 'both');
                       try {
-                        await post('/provider/fanqie/shelf-' + (adding ? 'add' : 'remove'), { bookId: book.sourceId || book.id });
+                        await post('/provider/fanqie/shelf-' + (adding ? 'add' : 'remove'), { bookId: book.sourceId || book.id, scope: book.scope });
                         await Promise.all([loadState(), loadNotes()]);
                         if (aliveRef.current) say(tr(adding ? 'fq.cloudAdded' : 'fq.cloudRemoved'));
                       } catch (error) {
